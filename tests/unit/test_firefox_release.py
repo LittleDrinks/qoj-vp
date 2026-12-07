@@ -35,7 +35,8 @@ class FirefoxReleaseTests(unittest.TestCase):
         shutil.copyfile(ROOT / 'vendor/qoj-submitter/pyproject.toml', self.root / 'vendor/qoj-submitter/pyproject.toml')
         (self.ext / 'icons').mkdir()
         (self.ext / 'icons/domjudge-32.png').write_bytes(b'fixture-icon')
-        self.manifest = {'version': '1.2.3', 'browser_specific_settings': {'gecko': {'id': 'fixture@example'}}}
+        self.manifest = {'version': '1.2.3', 'browser_specific_settings': {'gecko': {'id': 'fixture@example'}},
+                         'background': {'scripts': ['ui.js']}, 'content_scripts': []}
         (self.ext / 'manifest.json').write_text(json.dumps(self.manifest))
         (self.ext / 'ui.js').write_text('/* fixture */')
         self.artifacts = self.root / 'dist'

@@ -27,7 +27,14 @@ const context = vm.createContext({
   },
 });
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../../src/firefox/qoj-content.js"), "utf8"), context);
-const invoke = () => listener({type: "vp.http", request: {url: "https://qoj.ac/download.php", method: "GET"}}, {id: "qoj-limit-test"});
+const invoke = () => new Promise((resolve, reject) => {
+  const pending = listener({type: "vp.http", request: {url: "https://qoj.ac/download.php", method: "GET"}},
+    {id: "qoj-limit-test"}, result => {
+      if (result.error) reject(new Error(result.error));
+      else resolve(result);
+    });
+  assert.equal(pending, true);
+});
 (async () => {
   payload = {header: 33 * MiB};
   assert.equal((await invoke()).bodyBase64, "QQ==", "A declared 33 MiB resource must reach the body reader");

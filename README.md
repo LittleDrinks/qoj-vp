@@ -24,6 +24,12 @@
 
 助手只在需要时运行，不用手动开启后台服务。关闭页面后，比赛记录和已准备的文件仍保留。
 
+## 在 Chromium 中用命令行交题
+
+运行 `npm ci`、`npm run build:board` 和 `python3 scripts/build/package_chromium.py`。在 Chrome 或 Ego 的扩展管理页开启开发者模式，用 **Load unpacked** 选择生成的 `dist/qoj-vp-chromium` 目录。
+
+在同一个浏览器登录 `qoj.ac`，然后在 [qoj-submitter](https://github.com/LittleDrinks/qoj-submitter) 中运行 `qoj login --with-browser`。绑定比赛后即可运行 `submit a.cpp`。在 Ego 中可以把终端给出的连接链接粘贴到地址栏。
+
 ## 许可证
 
 [GPL-2.0-or-later](LICENSE)。DOMjudge 界面与其他依赖保留各自的[来源及许可证](src/firefox/assets/licenses)。

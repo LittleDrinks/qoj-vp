@@ -8,11 +8,14 @@
     for (let n = 0; n < bytes.length; n++) value += String.fromCharCode(bytes[n]);
     return btoa(value);
   };
-  browser.runtime.onMessage.addListener((message, sender) => {
+  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== browser.runtime.id) return undefined;
-    if (message?.type === "vp.http.ready") return Promise.resolve({ready: true, pageOrigin: location.origin});
+    if (message?.type === "vp.http.ready") {
+      sendResponse({ready: true, pageOrigin: location.origin});
+      return undefined;
+    }
     if (message?.type !== "vp.http") return undefined;
-    return (async () => {
+    (async () => {
       const request = message.request;
       if (new URL(request.url).origin !== location.origin || !["GET", "POST"].includes(request.method)) throw new Error("HTTP_ORIGIN_DENIED");
       const headers = {};
@@ -42,13 +45,14 @@
         const safeHeaders = {};
         // Firefox content-script Xrays can expose a Headers iterator without
         // making it iterable. Read only the fields the QOJ client needs.
-        for (const key of ["content-type", "content-length", "content-disposition", "location", "retry-after", "date", "last-modified"]) {
+        for (const key of ["content-type", "content-length", "content-disposition", "location", "retry-after", "date", "last-modified", "cf-mitigated"]) {
           const value = response.headers.get(key);
           if (value !== null) safeHeaders[key] = value;
         }
         return {status: response.status, url: response.url, headers: safeHeaders, bodyBase64: base64(bytes),
           redirected: response.redirected, pageOrigin: location.origin, transport: "content-script-same-origin"};
       } finally { clearTimeout(timer); }
-    })();
+    })().then(sendResponse, error => sendResponse({error: error?.name === "AbortError" ? "CONTENT_FETCH_ABORTED" : error.message}));
+    return true;
   });
 })();

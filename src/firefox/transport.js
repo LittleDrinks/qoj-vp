@@ -90,7 +90,7 @@ globalThis.VpTransport = (() => {
     const item = header && pending.get(header.value);
     if (item) {
       const matches = {observedTabId: details.tabId, tabMatches: item.tabId === details.tabId,
-        urlMatches: item.url === details.url, methodMatches: details.method === "POST"};
+        urlMatches: item.url === details.url, methodMatches: details.method === item.method};
       record(item.diagnostic, "beforeObserved", matches);
       if (matches.tabMatches && matches.urlMatches && matches.methodMatches) {
         requests.set(details.requestId, item);
@@ -107,11 +107,13 @@ globalThis.VpTransport = (() => {
     const location = locationSummary(headers, details.url);
     record(item.diagnostic, "headersObserved", {status: details.statusCode, observedTabId: details.tabId,
       tabMatches: details.tabId === item.tabId, urlMatches: details.url === item.url,
-      methodMatches: details.method === "POST", ...location});
-    observations.push({method: "POST", requestPath: pathOf(details.url), status: details.statusCode,
-      locationPath: location.locationPath,
-      source: "webRequest-onHeadersReceived", observedAt: Date.now()});
-    if (observations.length > 30) observations.shift();
+      methodMatches: details.method === item.method, ...location});
+    if (item.method === "POST") {
+      observations.push({method: "POST", requestPath: pathOf(details.url), status: details.statusCode,
+        locationPath: location.locationPath,
+        source: "webRequest-onHeadersReceived", observedAt: Date.now()});
+      if (observations.length > 30) observations.shift();
+    }
   }, filters, ["responseHeaders"]);
   function clearObservation(item, nonce) {
     pending.delete(nonce);
@@ -153,11 +155,12 @@ globalThis.VpTransport = (() => {
     record(diagnostic, "contentReady");
     if (task.finished) throw new Error("TASK_CANCELLED");
     const nonce = crypto.randomUUID();
-    const observation = {url: request.url, tabId: tab.id, diagnostic};
-    if (request.method === "POST") pending.set(nonce, observation);
+    const observation = {url: request.url, tabId: tab.id, diagnostic, method: request.method};
+    const observeRedirect = request.method === "POST" || request.allowRedirects === false;
+    if (observeRedirect) pending.set(nonce, observation);
     try {
       const outgoing = {...request, headers: {...request.headers}};
-      if (request.method === "POST") outgoing.headers["X-Qoj-Vp-Request"] = nonce;
+      if (observeRedirect) outgoing.headers["X-Qoj-Vp-Request"] = nonce;
       record(diagnostic, "messageDispatched");
       const response = await browser.tabs.sendMessage(tab.id, {type: "vp.http", request: outgoing});
       if (response?.opaqueRedirect) {
