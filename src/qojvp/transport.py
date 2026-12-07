@@ -96,6 +96,7 @@ class BrowserSession:
         response = requests.Response()
         response.status_code, response.url, response.headers = status, actual_url, response_headers
         response._content = data
+        response._content_consumed = True
         response.encoding = requests.utils.get_encoding_from_headers(response.headers) or "utf-8"
         response.request = requests.Request(method, str(url)).prepare()
         self.last_response = response

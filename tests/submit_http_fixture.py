@@ -51,7 +51,7 @@ def http_fixture(report, outcome):
         elif path == '/contest/3387/submissions':
             body = '<a href="/logout">Logout</a><a href="/user/profile/FixtureUser">My Profile</a>'
             body += '<table><tr><th>ID</th><th>Problem</th><th>Submitter</th><th>Language</th></tr>'
-            if uploads:
+            if uploads and outcome != 'connection-error':
                 upload = uploads[-1]
                 problem = upload['path'].split('/statement')[0]
                 body += ('<tr><td><a href="/submission/1000005">1000005</a></td>'
