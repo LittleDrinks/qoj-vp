@@ -257,6 +257,9 @@ jobs:
           # Keep build metadata/wheels in the Actions artifact, not the download picker.
           gh release upload "$RELEASE_TAG" dist/release/*.xpi \
             dist/release/*.deb dist/release/SHA256SUMS --clobber
+          if [ "$RELEASE_MODE" = signed ]; then
+            gh release upload "$RELEASE_TAG" dist/release/qoj-vp-chromium-*.zip --clobber
+          fi
           gh release view "$RELEASE_TAG" --json assets > release-assets.json
           if jq -e 'any(.assets[]; .name == "INSTALL.md")' release-assets.json > /dev/null; then
             gh release delete-asset "$RELEASE_TAG" INSTALL.md --yes

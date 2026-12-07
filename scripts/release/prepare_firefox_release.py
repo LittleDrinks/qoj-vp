@@ -16,6 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.build.package_hydro import package_hydro
+from scripts.build.package_chromium import package_chromium
 SIGNATURE_FILES = {
     'META-INF/manifest.mf', 'META-INF/mozilla.sf', 'META-INF/mozilla.rsa',
     'META-INF/cose.manifest', 'META-INF/cose.sig',
@@ -99,6 +100,12 @@ qoj-vp
 ```
 
 在 Firefox 确认添加扩展。之后从应用菜单打开 **QOJ Workbench**；升级执行新版命令即可，比赛记录保留。
+
+### Chrome 与 Ego 命令行提交
+
+下载并解压 [QOJ VP Chromium 扩展]({base}/qoj-vp-chromium-{version}.zip)。在扩展管理页开启开发者模式，点击 **Load unpacked**，选择含有 `manifest.json` 的目录。
+
+在浏览器登录 QOJ，然后使用 [新版 qoj-submitter](https://github.com/LittleDrinks/qoj-submitter/releases/tag/v0.2.0) 运行 `qoj login --with-browser`。绑定比赛后运行 `submit a.cpp`。
 '''
 
 
@@ -137,8 +144,13 @@ def prepare_release(root, artifacts, output, commit, *, tag=None, signed_xpi=Non
     bundle_name = bundle.name
     notes = release_notes(version, bool(signed_xpi))
     (output / 'RELEASE_NOTES.md').write_text(notes)
+    downloads = [output / xpi_name, output / bundle_name]
+    if signed_xpi:
+        chromium = output / f'qoj-vp-chromium-{version}.zip'
+        package_chromium(root / 'src/firefox', chromium)
+        downloads.append(chromium)
     checksums = '\n'.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}'
-                          for p in (output / xpi_name, output / bundle_name)) + '\n'
+                          for p in downloads) + '\n'
     (output / 'SHA256SUMS').write_text(checksums)
     return metadata
 

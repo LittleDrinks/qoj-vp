@@ -142,7 +142,7 @@
     });
   }
   async function openWorkbench() {
-    const url = browser.runtime.getURL("ui.html");
+    const url = browser.runtime.getURL(browser.runtime.getURL("").startsWith("chrome-extension:") ? "cli.html" : "ui.html");
     const tab = (await browser.tabs.query({url}))[0];
     return tab ? browser.tabs.update(tab.id, {active: true}) : browser.tabs.create({url});
   }
