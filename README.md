@@ -24,6 +24,18 @@
 
 助手只在需要时运行，不用手动开启后台服务。关闭页面后，比赛记录和已准备的文件仍保留。
 
+## 在 Firefox 中用命令行交题
+
+在 Hydro Contest OS 安装 QOJ VP 0.4.8 及以上版本，打开 Firefox 并登录 QOJ。
+
+```bash
+qoj login --with-browser --browser firefox-esr
+qoj contest 3387
+submit A.cpp
+```
+
+Firefox 已打开时，终端命令由扩展后台处理。独立安装的 [QOJ Submitter](https://github.com/LittleDrinks/qoj-submitter/releases) 需要 0.2.2 及以上版本。
+
 ## 在 Chromium 中用命令行交题
 
 运行 `npm ci`、`npm run build:board` 和 `python3 scripts/build/package_chromium.py`。在 Chrome 或 Ego 的扩展管理页开启开发者模式，用 **Load unpacked** 选择生成的 `dist/qoj-vp-chromium` 目录。

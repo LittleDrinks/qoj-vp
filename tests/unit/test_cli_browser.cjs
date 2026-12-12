@@ -40,7 +40,10 @@ test("terminal relay handles localized problem forms, rejects foreign origins an
         return {ok: true, status: 204};
       }
     };
-    vm.runInNewContext(readFileSync(path.join(__dirname, "../../src/firefox/cli.js"), "utf8"), context);
+    vm.createContext(context);
+    for (const script of ["cli-bridge.js", "cli.js"]) {
+      vm.runInContext(readFileSync(path.join(__dirname, "../../src/firefox", script), "utf8"), context);
+    }
   });
   await complete;
   assert.deepEqual(browserRequests.map(request => [request.method, request.url]), [["GET", url], ["POST", url]]);

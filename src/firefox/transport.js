@@ -145,7 +145,10 @@ globalThis.VpTransport = (() => {
       tab = await browser.tabs.get(task.httpTabId);
       if (new URL(tab.url).origin !== origin) throw new Error("HTTP_TAB_ORIGIN_MISMATCH");
     } else {
-      tab = (await browser.tabs.query({})).find(item => { try { return new URL(item.url).origin === origin; } catch (_) { return false; } });
+      tab = (await browser.tabs.query({})).find(item => {
+        try { return !item.discarded && new URL(item.url).origin === origin; }
+        catch (_) { return false; }
+      });
       if (!tab) tab = await browser.tabs.create({url: request.url, active: false});
       task.httpTabId = tab.id;
     }
