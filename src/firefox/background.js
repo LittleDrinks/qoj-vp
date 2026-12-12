@@ -671,12 +671,29 @@
   });
   browser.action.onClicked.addListener(() => openWorkbench().catch(() => {}));
   browser.runtime.onInstalled.addListener(() => openWorkbench().catch(() => {}));
+  const extensionOrigin = browser.runtime.getURL("");
+  let terminalPort;
+  function connectTerminalListener() {
+    if (!extensionOrigin.startsWith("moz-extension://") || terminalPort || typeof VpCliBridge !== "function") return;
+    try {
+      const port = browser.runtime.connectNative(HOST);
+      terminalPort = port;
+      port.onDisconnect.addListener(() => { if (terminalPort === port) terminalPort = null; });
+      port.onMessage.addListener(message => {
+        if (message.type === "terminal-connect") VpCliBridge(message.port, message.token)().catch(() => {});
+      });
+      port.postMessage({type: "terminal-listener", profile: new URL(extensionOrigin).hostname});
+    } catch (_) { terminalPort = null; }
+  }
+  browser.runtime.onStartup?.addListener(connectTerminalListener);
+  connectTerminalListener();
   const registrationRequests = {urls:["https://qoj.ac/contest/*/virtual/register*"]};
   browser.webRequest?.onBeforeRequest?.addListener(details => { qojLifecycle.submitted(details).catch(() => {}); }, registrationRequests);
   browser.webRequest?.onCompleted?.addListener(details => { qojLifecycle.completed(details).catch(() => {}); }, registrationRequests);
   browser.alarms.create("vp-refresh", {periodInMinutes: 1});
   browser.alarms.onAlarm.addListener(async alarm => {
     if (alarm.name !== "vp-refresh") return;
+    connectTerminalListener();
     await qojLifecycle.resume().catch(() => {});
     let sessions;
     try { sessions = (await native("settlement_sessions")).sessions || []; } catch (_) { sessions=[]; }

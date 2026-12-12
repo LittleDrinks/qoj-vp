@@ -62,6 +62,9 @@ def serve_once(source, sink):
         message = read_frame(source)
         if message is None:
             return 0
+        if message.get('type') == 'terminal-listener':
+            from .terminal_listener import serve_terminal_listener
+            return serve_terminal_listener(source, sink, message.get('profile'), write_frame)
         if (message.get('type') != 'task' or not isinstance(message.get('id'), str)
                 or not 0 < len(message['id']) <= 120 or not isinstance(message.get('method'), str)):
             raise ProtocolError('Expected a task envelope')

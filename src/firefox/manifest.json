@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QOJ VP Workbench",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "DOMjudge team pages for QOJ practice, with samples, submissions and local historical scoreboard replay.",
   "browser_specific_settings": {
     "gecko": {
@@ -35,6 +35,7 @@
   "background": {
     "scripts": [
       "transport.js",
+      "cli-bridge.js",
       "scoreboard-sources.js",
       "rankland-protocol.js",
       "rankland-projection.js",
